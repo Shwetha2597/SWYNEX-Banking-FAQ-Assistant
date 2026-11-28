@@ -1,0 +1,12 @@
+﻿
+streamlit
+pandas
+numpy
+scikit-learn
+transformers
+torch
+sentencepiece
+soundfile
+edge-tts
+streamlit-webrtc
+av

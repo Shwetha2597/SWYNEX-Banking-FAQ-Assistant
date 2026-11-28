@@ -1,0 +1,39 @@
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Database and user information
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets.toml
+
+# AI model downloads and caches
+.cache/
+cache/
+models/
+huggingface_cache/
+
+# Audio recordings
+*.wav
+*.mp3
+*.m4a
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
