@@ -34,7 +34,7 @@ SWYNEX is a Python-based smart banking demonstration application built using Str
 
 1. Clone this repository:
 
-   `https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant.git`
+   `git clone https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant.git`
 
 2. Open the project folder:
 
