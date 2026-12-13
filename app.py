@@ -1209,6 +1209,7 @@ elif page == "Text Chat":
 
 
 
+
 # =====================================================
 # MILLIE VOICE ASSISTANT
 # =====================================================
@@ -1241,6 +1242,39 @@ elif page == "Voice Assistant":
 
         st.info(f"Current language: {selected_language}")
 
+        # =============================================
+        # DISPLAY CONVERSATION HISTORY
+        # =============================================
+
+        st.markdown("### 💬 Conversation")
+
+        for message in st.session_state.millie_messages:
+
+            with st.chat_message(message["role"]):
+
+                st.markdown(message["content"])
+
+                if message.get("metadata"):
+                    metadata = message["metadata"]
+
+                    st.caption(
+                        f"Category: {metadata['category']} | "
+                        f"Confidence: {metadata['confidence']:.3f}"
+                    )
+
+                # Play Millie's generated voice
+                if message.get("audio"):
+                    st.audio(
+                        message["audio"],
+                        format="audio/mpeg"
+                    )
+
+        st.divider()
+
+        # =============================================
+        # VOICE INPUT
+        # =============================================
+
         st.markdown("#### 🎤 Speak your question")
 
         audio_recording = st.audio_input(
@@ -1257,6 +1291,10 @@ elif page == "Voice Assistant":
         )
 
         st.divider()
+
+        # =============================================
+        # TEXT INPUT
+        # =============================================
 
         st.markdown("#### ⌨️ Or type your question")
 
@@ -1275,10 +1313,15 @@ elif page == "Voice Assistant":
 
         question = None
 
-        # Process recorded voice
+        # =============================================
+        # SPEECH TO TEXT
+        # =============================================
+
         if voice_clicked and audio_recording is not None:
+
             try:
                 with st.spinner("Millie is listening..."):
+
                     question = transcribe_audio(
                         audio_recording,
                         language=selected_language
@@ -1287,102 +1330,189 @@ elif page == "Voice Assistant":
                 if question:
                     st.success("Millie understood your voice.")
                     st.write("You said:", question)
+
                 else:
-                    st.warning("Could not understand the recording. Try again.")
+                    st.warning(
+                        "Could not understand the recording. "
+                        "Please try again."
+                    )
 
             except Exception as error:
-                st.error(f"Voice recognition error: {error}")
 
-        # Process typed question
+                st.error(
+                    f"Voice recognition error: {error}"
+                )
+
+                import traceback
+                st.code(traceback.format_exc())
+
+        # =============================================
+        # TEXT QUESTION
+        # =============================================
+
         elif text_clicked:
+
             question = typed_question.strip()
 
-        
-        # Generate Millie's answer
-        
+        # =============================================
+        # GENERATE MILLIE'S ANSWER
+        # =============================================
+
         if question:
+
             st.session_state.millie_messages.append({
                 "role": "user",
                 "content": tr(question)
             })
 
             try:
-                previous_messages = st.session_state.millie_messages[:-1]
 
-                previous_question = next(
-                    (
-                        message["content"]
-                        for message in reversed(previous_messages)
-                        if message["role"] == "user"
-                    ),
-                    None
-                )
+                with st.spinner("Millie is preparing your answer..."):
 
-                english_question = translate_question_to_english(question)
-
-                follow_up_markers = [
-                    "it", "that", "this", "they",
-                    "how long", "what next", "what happens",
-                    "and then", "how much", "why is that",
-                    "when will", "what should i do"
-                ]
-
-                is_follow_up = (
-                    previous_question is not None
-                    and len(question.split()) <= 8
-                    and any(
-                        marker in question.lower()
-                        for marker in follow_up_markers
+                    previous_messages = (
+                        st.session_state.millie_messages[:-1]
                     )
-                )
 
-                if is_follow_up:
-                    previous_assistant = next(
+                    previous_question = next(
                         (
-                            message
+                            message["content"]
                             for message in reversed(previous_messages)
-                            if message["role"] == "assistant"
-                            and message.get("metadata")
+                            if message["role"] == "user"
                         ),
                         None
                     )
 
-                    previous_category = (
-                        previous_assistant["metadata"].get("category")
-                        if previous_assistant else None
+                    english_question = (
+                        translate_question_to_english(question)
                     )
 
-                    if previous_category == "UPI":
-                        contextual_question = (
-                            "UPI payment failed, amount debited, "
-                            "refund status, and how to raise a UPI complaint"
+                    # =================================
+                    # CONTEXT-AWARE FOLLOW-UP
+                    # =================================
+
+                    follow_up_markers = [
+                        "it", "that", "this", "they",
+                        "how long", "what next", "what happens",
+                        "and then", "how much", "why is that",
+                        "when will", "what should i do"
+                    ]
+
+                    is_follow_up = (
+                        previous_question is not None
+                        and len(question.split()) <= 8
+                        and any(
+                            marker in english_question.lower()
+                            for marker in follow_up_markers
                         )
+                    )
+
+                    if is_follow_up:
+
+                        previous_assistant = next(
+                            (
+                                message
+                                for message in reversed(previous_messages)
+                                if message["role"] == "assistant"
+                                and message.get("metadata")
+                            ),
+                            None
+                        )
+
+                        previous_category = (
+                            previous_assistant["metadata"].get("category")
+                            if previous_assistant else None
+                        )
+
+                        if previous_category == "UPI":
+
+                            contextual_question = (
+                                "UPI payment failed, amount debited, "
+                                "refund status, and how to raise a UPI complaint"
+                            )
+
+                        else:
+                            contextual_question = english_question
+
                     else:
                         contextual_question = english_question
-                else:
-                    contextual_question = english_question
 
-                result = ai_engine.get_response(contextual_question)
-                save_ai_query(english_question, result)
-                answer = tr(result["answer"])
+                    # =================================
+                    # AI ANSWER GENERATION
+                    # =================================
 
-                st.session_state.millie_messages.append({
-                    "role": "assistant",
-                    "content": answer,
-                    "metadata": {
-                        "category": result["category"],
-                        "confidence": result["confidence"]
-                    }
-                })
+                    result = ai_engine.get_response(
+                        contextual_question
+                    )
+
+                    save_ai_query(
+                        english_question,
+                        result
+                    )
+
+                    answer = tr(result["answer"])
+
+                    # =================================
+                    # TEXT TO SPEECH
+                    # =================================
+
+                    audio_bytes = None
+
+                    try:
+
+                        with st.spinner("Millie is preparing her voice..."):
+
+                            audio_bytes = generate_speech(
+                                answer,
+                                language=selected_language
+                            )
+
+                    except Exception as speech_error:
+
+                        st.warning(
+                            f"Voice generation unavailable: {speech_error}"
+                        )
+
+                    # =================================
+                    # SAVE ASSISTANT RESPONSE
+                    # =================================
+
+                    st.session_state.millie_messages.append({
+
+                        "role": "assistant",
+
+                        "content": answer,
+
+                        "metadata": {
+                            "category": result.get(
+                                "category", "General"
+                            ),
+                            "confidence": result.get(
+                                "confidence", 0.0
+                            )
+                        },
+
+                        "audio": audio_bytes
+
+                    })
 
             except Exception as error:
+
+                st.error(
+                    f"Millie answer generation error: {error}"
+                )
+
+                import traceback
+                st.code(traceback.format_exc())
+
                 st.session_state.millie_messages.append({
                     "role": "assistant",
-                    "content": tr(
-                        "Sorry, I could not process that question. Please try again."
+                    "content": (
+                        "Sorry, I could not process that question. "
+                        "Please try again."
                     )
                 })
 
+            # Rerun only AFTER answer generation
             st.rerun()
 
 
