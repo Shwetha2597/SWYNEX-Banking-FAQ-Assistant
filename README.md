@@ -1,71 +1,156 @@
-# SWYNEX – Smart Banking Assistant
+# SWYNEX – AI-Powered Banking FAQ Assistant
 
-SWYNEX is a Python-based smart banking demonstration application built using Streamlit. It provides a unified interface for exploring simulated banking services and interacting with an AI-powered banking FAQ assistant named Millie.
+## Project Overview
 
-## Features
+SWYNEX is an AI-powered banking FAQ assistant designed to help users understand common banking queries through text and voice interactions.
 
-- User registration and login
-- Banking dashboard
-- Simulated account details
-- Transaction history and analytics
-- Loan information
-- Demonstration UPI features
-- Banking FAQ chatbot using TF-IDF and cosine similarity
-- Millie voice assistant
-- Speech-to-text using Whisper
-- Multilingual translation using NLLB-200
-- Text-to-speech using Edge TTS
-- Camera and WebRTC integration
+The application uses an AI-based question-matching system to provide relevant answers, supports multilingual interactions, and includes additional banking assistance features.
 
-## Technology Stack
+**AI Assistant:** Millie
+
+## Live Application
+
+[Open SWYNEX Banking FAQ Assistant](https://swynex-banking-faq-assistant-97udc7wznksfgkzkwwyvzu.streamlit.app/)
+
+## GitHub Repository
+
+[View Source Code](https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant)
+
+## Key Features
+
+- **AI Banking FAQ:** Answers banking questions using semantic similarity and TF-IDF matching.
+- **Context-Aware Chat:** Understands follow-up questions.
+- **Voice Assistant:** Supports voice input and spoken responses.
+- **Multilingual Support:** Provides banking assistance in multiple languages.
+- **Scam & Fraud Shield:** Analyses suspicious messages and URLs using rule-based indicators.
+- **Explain My Transaction:** Explains transaction statuses and possible next steps.
+- **Smart FAQ Suggestions:** Suggests relevant banking questions.
+- **Feedback System:** Collects user feedback on AI responses.
+- **Activity & Analytics:** Tracks AI queries and feedback.
+- **User Authentication:** Provides login and registration functionality.
+
+## Technologies Used
 
 - Python
 - Streamlit
 - SQLite
-- Pandas and NumPy
+- Pandas
 - Scikit-learn
+- Sentence Transformers
 - Hugging Face Transformers
-- PyTorch
 - Whisper
-- NLLB-200
 - Edge TTS
 
-## Installation
+## Project Structure
 
-1. Clone this repository:
+```text
+SWYNEX-Banking-FAQ-Assistant/
+│
+├── app.py
+├── chatbot.py
+├── auth.py
+├── services/
+│   ├── ai_engine.py
+│   ├── fraud_shield.py
+│   ├── transaction_explainer.py
+│   └── ...
+│
+├── dataset/
+│   └── banking_faq.csv
+│
+├── assets/
+├── .streamlit/
+├── README.md
+└── requirements.txt
+```
 
-   `git clone https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant.git`
+## Installation and Execution
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant.git
+   ```
 
 2. Open the project folder:
 
-   `cd SWYNEX-Banking-FAQ-Assistant`
+   ```bash
+   cd SWYNEX-Banking-FAQ-Assistant
+   ```
 
-3. Create a virtual environment:
+3. Create and activate a virtual environment:
 
-   `python -m venv .venv`
+   ```bash
+   python -m venv .venv
+   ```
 
-4. Activate it on Windows:
+   Windows:
 
-   `.\.venv\Scripts\Activate.ps1`
+   ```bash
+   .venv\Scripts\activate
+   ```
 
-5. Install dependencies:
+4. Install dependencies:
 
-   `pip install -r requirements.txt`
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-6. Run the application:
+5. Run the application:
 
-   `streamlit run app.py`
+   ```bash
+   streamlit run app.py
+   ```
 
-## Important Notes
+## Testing
 
-This project is developed for educational and demonstration purposes.
+The application was tested locally and on Streamlit Cloud.
 
-All banking accounts, transactions, loans, and UPI activities are simulated. The application does not connect to actual bank accounts or perform real financial transactions.
+Testing covered:
+- Banking FAQ question matching.
+- Low-confidence and irrelevant question handling.
+- Context-aware follow-up questions.
+- Voice recognition and speech output.
+- Multilingual responses.
+- Scam message analysis.
+- Transaction explanation.
+- Feedback collection and query logging.
 
-Never enter real banking passwords, OTPs, UPI PINs, CVVs, or card credentials.
+## Important Note
 
-Third-party AI models, libraries, and assets are subject to their respective licenses. Refer to THIRD_PARTY_NOTICES.md for details.
+SWYNEX is an educational banking assistant prototype. It uses simulated banking data and does not connect to real bank accounts or process real financial transactions.
 
-## Project Status
+Scam detection is based on heuristic indicators and should not be treated as a definitive fraud verdict.
 
-Academic demonstration project – under development.
+## Future Enhancements
+
+- OCR-based scam screenshot analysis.
+- Improved conversational language generation.
+- Expanded banking FAQ dataset.
+- Advanced fraud detection techniques.
+
+## Author
+
+Developed as an AI and Data Science project.
+## Application Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Text Chat
+![Text Chat](screenshots/text-chat.png)
+
+### Voice Assistant
+![Voice Assistant](screenshots/voice-assistant.png)
+
+### Scam & Fraud Shield
+![Scam and Fraud Shield](screenshots/scam-fraud-shield.png)
+
+### Explain My Transaction
+![Explain My Transaction](screenshots/explain-transaction.png)
+
+### Activity & Analytics
+![Activity and Analytics](screenshots/activity-analytics.png)
+
+### Language Settings
+![Language Settings](screenshots/language-settings.png)
