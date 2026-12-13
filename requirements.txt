@@ -10,3 +10,4 @@ soundfile
 edge-tts
 streamlit-webrtc
 av
+sentence-transformers

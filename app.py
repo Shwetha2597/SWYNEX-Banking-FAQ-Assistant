@@ -17,7 +17,10 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from services.ai_engine import BankingAIEngine
+from services.fraud_shield import analyze_scam_message
 from services.banking_service import initialize_customer_banking
+from services.transaction_service import get_transactions
+from services.transaction_explainer import explain_transaction
 from services.transaction_service import get_transactions
 from services.translation_service import (
     LANGUAGES,
@@ -40,6 +43,79 @@ st.set_page_config(
 DB_PATH = Path(getattr(auth, "DB_PATH", BASE_DIR / "swynex_users.db"))
 
 
+
+# =====================================================
+# AI RESPONSE FEEDBACK STORAGE
+# =====================================================
+
+def initialize_feedback():
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS message_feedback (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER,
+                question TEXT NOT NULL,
+                answer TEXT NOT NULL,
+                rating TEXT NOT NULL
+                    CHECK(rating IN ('Helpful', 'Not Helpful')),
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.commit()
+
+
+initialize_feedback()
+
+# =====================================================
+# AI QUERY ANALYTICS STORAGE
+# =====================================================
+
+def initialize_query_logs():
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS ai_query_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER,
+                question TEXT NOT NULL,
+                answer TEXT,
+                category TEXT,
+                confidence REAL,
+                model_used TEXT,
+                success INTEGER NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.commit()
+
+
+initialize_query_logs()
+
+
+def save_ai_query(question, result):
+    user = st.session_state.get("current_user")
+
+    # current_user may be a dictionary or an ID
+    if isinstance(user, dict):
+        user_id = user.get("id")
+    else:
+        user_id = user
+
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.execute("""
+            INSERT INTO ai_query_logs
+            (user_id, question, answer, category,
+             confidence, model_used, success)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            user_id,
+            question,
+            result.get("answer"),
+            result.get("category"),
+            result.get("confidence"),
+            result.get("model_used", "auto"),
+            1 if result.get("success", True) else 0
+        ))
+        connection.commit()
 
 
 # =====================================================
@@ -391,6 +467,8 @@ with st.sidebar:
     page_options = [
         "Dashboard",
         "Activity & Analytics",
+        "Scam & Fraud Shield",
+        "Explain My Transaction",
         "Text Chat",
         "Voice Assistant",
         "Language Settings"
@@ -459,8 +537,6 @@ with col_title:
 with col_search:
     st.text_input(" ", placeholder=f"🔍 {tr('Search banking services...')}",
                   label_visibility="collapsed")
-
-
 # =====================================================
 # DASHBOARD
 # =====================================================
@@ -601,9 +677,314 @@ if page == "Dashboard":
             args=("Voice Assistant",),
             key="dashboard_voice_chat"
         )
+
+
+
+# =====================================================
+# AI ANALYTICS
+# =====================================================
+
+elif page == "Activity & Analytics":
+    st.title("📊 AI Activity & Analytics")
+    st.caption("Monitor Millie's response quality and customer queries.")
+
+    with sqlite3.connect(DB_PATH) as connection:
+        feedback_df = pd.read_sql_query(
+            """
+            SELECT question, answer, rating, created_at
+            FROM message_feedback
+            ORDER BY created_at DESC
+            """,
+            connection
+        )
+    
+    with sqlite3.connect(DB_PATH) as connection:
+        query_df = pd.read_sql_query(
+            """
+            SELECT question, answer, category, confidence,
+                   model_used, success, created_at
+            FROM ai_query_logs
+            ORDER BY created_at DESC
+            """,
+            connection
+        )
+
+    total_queries = len(query_df)
+    successful_queries = (
+        int(query_df["success"].sum()) if total_queries else 0
+    )
+    unanswered_queries = total_queries - successful_queries
+
+    success_rate = (
+        (successful_queries / total_queries) * 100
+        if total_queries else 0
+    )
+
+    st.divider()
+    st.subheader("🤖 AI Performance Overview")
+
+    q1, q2, q3, q4 = st.columns(4)
+
+    q1.metric("Total Questions", total_queries)
+    q2.metric("Successful Responses", successful_queries)
+    q3.metric("Unanswered Questions", unanswered_queries)
+    q4.metric("AI Success Rate", f"{success_rate:.1f}%")
+
+    st.divider()
+    st.subheader("Frequently Asked Customer Questions")
+
+    if total_queries:
+        top_questions = (
+            query_df["question"]
+            .value_counts()
+            .head(5)
+        )
+
+        st.bar_chart(top_questions)
+
+        st.subheader("Recent AI Queries")
+
+        st.dataframe(
+            query_df[
+                ["question", "category", "confidence", "model_used"]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        st.info("No customer queries have been recorded yet.")
+
+
+    total_feedback = len(feedback_df)
+    helpful_count = (
+        (feedback_df["rating"] == "Helpful").sum()
+        if total_feedback else 0
+    )
+    not_helpful_count = (
+        (feedback_df["rating"] == "Not Helpful").sum()
+        if total_feedback else 0
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Total Feedback", total_feedback)
+    col2.metric("👍 Helpful", int(helpful_count))
+    col3.metric("👎 Not Helpful", int(not_helpful_count))
+
+    st.divider()
+
+    st.subheader("Feedback Overview")
+
+    if total_feedback > 0:
+        chart_data = pd.DataFrame({
+            "Rating": ["Helpful", "Not Helpful"],
+            "Responses": [helpful_count, not_helpful_count]
+        })
+
+        st.bar_chart(
+            chart_data.set_index("Rating")
+        )
+
+        st.subheader("Recent User Feedback")
+
+        st.dataframe(
+            feedback_df[
+                ["question", "rating", "created_at"]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.info("No feedback has been recorded yet.")
+
+    st.divider()
+
+    st.subheader("Frequently Asked Questions")
+
+    if ai_engine is not None:
+        faq_counts = (
+            ai_engine.faq_data["question"]
+            .value_counts()
+            .head(5)
+        )
+
+        st.caption(
+            "Top questions in the FAQ knowledge base "
+            "(not actual customer query counts)."
+        )
+
+        st.bar_chart(faq_counts)
+
+# =====================================================
+# MILLIE SCAM & FRAUD SHIELD
+# =====================================================
+
+elif page == "Scam & Fraud Shield":
+
+    st.title("🛡️ Millie's Scam & Fraud Shield")
+
+    st.caption(
+        "Check suspicious SMS, WhatsApp messages and payment requests."
+    )
+
+    st.warning(
+        "Never share your real OTP, PIN, password, CVV or confidential "
+        "banking information."
+    )
+
+    st.markdown("### 🔍 Analyze a suspicious message")
+
+    with st.form("fraud_analysis_form"):
+
+        suspicious_message = st.text_area(
+            "Paste your SMS or WhatsApp message here",
+            placeholder=(
+                "Example: Your bank account will be blocked today. "
+                "Share your OTP immediately..."
+            ),
+            height=180
+        )
+
+        analyze_button = st.form_submit_button(
+            "🛡️ Analyze Message",
+            use_container_width=True
+        )
+
+    if analyze_button:
+
+        if not suspicious_message.strip():
+
+            st.warning("Please paste a message before analyzing.")
+
+        else:
+
+            with st.spinner("Millie is checking the message..."):
+
+                result = analyze_scam_message(suspicious_message)
+
+            st.divider()
+
+            st.markdown("### 📊 Analysis Results")
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.metric(
+                    "Risk Level",
+                    result["risk_level"]
+                )
+
+            with col2:
+                st.metric(
+                    "Heuristic Risk Score",
+                    f'{result["risk_score"]}/100'
+                )
+
+            if result["risk_level"] == "High":
+                st.error("⚠️ Multiple suspicious indicators detected.")
+
+            elif result["risk_level"] == "Caution":
+                st.warning("⚠️ Some suspicious indicators detected.")
+
+            else:
+                st.info("No major warning patterns detected.")
+
+            st.markdown("### 🚩 Detected Indicators")
+
+            for indicator in result["indicators"]:
+                st.write("•", indicator)
+
+            if result["urls"]:
+
+                st.markdown("### 🔗 Links Found")
+
+                for url in result["urls"]:
+                    st.code(url)
+
+            st.markdown("### 🛡️ Recommended Safety Actions")
+
+            for recommendation in result["recommendations"]:
+                st.write("•", recommendation)
+
+            st.info(result["disclaimer"])
+
+            st.caption(
+                "The score is a rule-based heuristic, not a probability. "
+                "This tool cannot confirm whether a message is genuine "
+                "or fraudulent."
+            )
+
 # =====================================================
 # MILLIE TEXT CHAT
 # =====================================================
+
+
+elif page == "Explain My Transaction":
+
+    st.title("Explain My Transaction")
+    st.write("Select a transaction and let Millie explain its status.")
+
+    current_user = st.session_state.get("current_user")
+
+    if isinstance(current_user, dict):
+        user_id = current_user.get("id")
+    else:
+        user_id = current_user
+
+    if user_id is None:
+        st.warning("Please log in to view your transactions.")
+
+    else:
+        transactions = get_transactions(user_id)
+
+        if not transactions:
+            st.info("No transactions found.")
+
+        else:
+            transaction_options = [
+                f"{txn['description']} | {txn['transaction_type']} | ₹{txn['amount']:.2f} | {txn['status']}"
+                for txn in transactions
+            ]
+
+            selected_index = st.selectbox(
+                "Select a transaction",
+                range(len(transaction_options)),
+                format_func=lambda i: transaction_options[i]
+            )
+
+            selected_transaction = transactions[selected_index]
+
+            st.divider()
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.metric(
+                    "Amount",
+                    f"₹{selected_transaction['amount']:.2f}"
+                )
+
+            with col2:
+                st.metric(
+                    "Status",
+                    selected_transaction["status"]
+                )
+
+            if st.button("Explain Transaction", type="primary"):
+
+                explanation = explain_transaction(selected_transaction)
+
+                st.subheader("Millie's Explanation")
+
+                st.write("**Transaction:**", explanation["description"])
+                st.write("**Type:**", explanation["transaction_type"])
+                st.write("**Meaning:**", explanation["meaning"])
+                st.write("**Possible reason:**", explanation["possible_reason"])
+                st.write("**Recommended action:**", explanation["action"])
+
+                st.caption(explanation["disclaimer"])
+
 
 elif page == "Text Chat":
     st.title(f"💬 {tr('Chat with Millie')}")
@@ -624,19 +1005,46 @@ elif page == "Text Chat":
         st.error(tr("The AI engine could not be loaded."))
         st.code(ai_engine_error)
     else:
-        st.markdown(f"#### {tr('Suggested questions')}")
-        suggestions = [
-            "My UPI money got deducted but payment failed",
-            "I lost my ATM card",
-            "How do I calculate my loan EMI?",
-            "Someone is asking for my OTP"
-        ]
+       
+        # Smart FAQ Suggestions
+        previous_assistant = next(
+            (
+                message
+                for message in reversed(st.session_state.millie_messages)
+                if message["role"] == "assistant"
+                and message.get("metadata")
+            ),
+            None
+        )
+
+        previous_category = (
+            previous_assistant["metadata"].get("category")
+            if previous_assistant else None
+        )
+
+        if previous_category:
+            st.markdown(
+                f"#### {tr('Suggested questions')} – {tr(previous_category)}"
+            )
+
+            category_faqs = ai_engine.faq_data[
+                ai_engine.faq_data["category"].str.lower()
+                == previous_category.lower()
+            ]
+
+            suggestions = category_faqs["question"].head(3).tolist()
+
+        else:
+            st.markdown(f"#### {tr('Suggested questions')}")
+            suggestions = ai_engine.faq_data["question"].head(4).tolist()
+
         suggestion_columns = st.columns(2)
+
         for index, suggestion in enumerate(suggestions):
             with suggestion_columns[index % 2]:
                 st.button(
                     tr(suggestion),
-                    key=f"suggestion_{index}",
+                    key=f"smart_suggestion_{index}",
                     use_container_width=True,
                     on_click=lambda question=suggestion: st.session_state.update(
                         {"pending_question": question}
@@ -644,9 +1052,11 @@ elif page == "Text Chat":
                 )
 
         st.divider()
-        for message in st.session_state.millie_messages:
+       
+        for index, message in enumerate(st.session_state.millie_messages):
             with st.chat_message(message["role"]):
                 st.markdown(message["content"])
+
                 if message.get("metadata"):
                     metadata = message["metadata"]
                     st.caption(
@@ -654,19 +1064,125 @@ elif page == "Text Chat":
                         f"{tr('Similarity score')}: {metadata['confidence']:.3f}"
                     )
 
+                    if message["role"] == "assistant":
+                        previous_question = (
+                            st.session_state.millie_messages[index - 1]["content"]
+                            if index > 0
+                            and st.session_state.millie_messages[index - 1]["role"] == "user"
+                            else "Unknown"
+                        )
+
+                        col1, col2 = st.columns(2)
+
+                        with col1:
+                            if st.button(
+                                "👍 Helpful",
+                                key=f"helpful_{index}",
+                                use_container_width=True
+                            ):
+                                with sqlite3.connect(DB_PATH) as connection:
+                                    connection.execute("""
+                                        INSERT INTO message_feedback
+                                        (question, answer, rating)
+                                        VALUES (?, ?, ?)
+                                    """, (
+                                        previous_question,
+                                        message["content"],
+                                        "Helpful"
+                                    ))
+                                st.toast("Thank you for your feedback!")
+
+                        with col2:
+                            if st.button(
+                                "👎 Not Helpful",
+                                key=f"not_helpful_{index}",
+                                use_container_width=True
+                            ):
+                                with sqlite3.connect(DB_PATH) as connection:
+                                    connection.execute("""
+                                        INSERT INTO message_feedback
+                                        (question, answer, rating)
+                                        VALUES (?, ?, ?)
+                                    """, (
+                                        previous_question,
+                                        message["content"],
+                                        "Not Helpful"
+                                    ))
+                                st.toast("Feedback recorded. Thank you!")
+
+
         pending = st.session_state.pop("pending_question", None)
         typed_question = st.chat_input(tr("Ask Millie a banking question..."))
         question = pending or typed_question
 
+        
         if question:
             st.session_state.millie_messages.append({
                 "role": "user",
                 "content": tr(question)
             })
+
             try:
                 english_question = translate_question_to_english(question)
-                result = ai_engine.get_response(english_question)
-                answer = tr(result["answer"])
+
+                previous_messages = st.session_state.millie_messages[:-1]
+
+                previous_assistant = next(
+                    (
+                        message
+                        for message in reversed(previous_messages)
+                        if message["role"] == "assistant"
+                        and message.get("metadata")
+                    ),
+                    None
+                )
+
+                previous_category = (
+                    previous_assistant["metadata"].get("category")
+                    if previous_assistant else None
+                )
+
+                follow_up_markers = [
+                    "it", "that", "this", "they",
+                    "what next", "what should i do",
+                    "how long", "how much", "why is that",
+                    "what happens", "and then"
+                ]
+
+                is_follow_up = (
+                    previous_assistant is not None
+                    and len(english_question.split()) <= 8
+                    and any(
+                        marker in english_question.lower()
+                        for marker in follow_up_markers
+                    )
+                )
+
+                if is_follow_up and previous_category == "UPI":
+                    contextual_question = (
+                        "UPI payment failed, money deducted, "
+                        "refund status and how to raise a UPI complaint"
+                    )
+                else:
+                    contextual_question = english_question
+
+                result = ai_engine.get_response(contextual_question)
+
+                save_ai_query(english_question, result)
+
+                st.write("DEBUG: AI query saved successfully")
+                if st.session_state.get("preferred_language") == "Tamil":
+                    answer = translate_text(
+                        "Rewrite this banking answer in natural, everyday spoken Tamil. "
+                        "Use Tamil script, not Tanglish. Avoid formal or literary Tamil. "
+                        "Keep banking terms such as UPI, payment, refund and complaint "
+                        "in commonly understood conversational style. Preserve the meaning "
+                        "and all safety instructions:\n\n" + str(result["answer"]),
+                        "Tamil"
+                    )
+                else:
+                    answer = tr(result["answer"])
+
                 st.session_state.millie_messages.append({
                     "role": "assistant",
                     "content": answer,
@@ -678,16 +1194,13 @@ elif page == "Text Chat":
             except Exception as error:
                 st.session_state.millie_messages.append({
                     "role": "assistant",
-                    "content": tr("Sorry, I could not process that question. Please try again.")
+                    "content": tr(
+                        "Sorry, I could not process that question. Please try again."
+                    )
                 })
+
             st.rerun()
 
-        if st.button(f"🗑️ {tr('Clear Conversation')}"):
-            st.session_state.millie_messages = [{
-                "role": "assistant",
-                "content": tr("Hello! I'm Millie, your SWYNEX banking assistant. How can I help you today?")
-            }]
-            st.rerun()
 
 
 
@@ -784,57 +1297,93 @@ elif page == "Voice Assistant":
         elif text_clicked:
             question = typed_question.strip()
 
+        
         # Generate Millie's answer
+        
         if question:
+            st.session_state.millie_messages.append({
+                "role": "user",
+                "content": tr(question)
+            })
 
-            if ai_engine is None:
-                st.error("Millie's AI engine is unavailable.")
-                st.code(ai_engine_error or "Unknown AI engine error.")
+            try:
+                previous_messages = st.session_state.millie_messages[:-1]
 
-            else:
-                try:
-                    with st.spinner("Millie is preparing your answer..."):
+                previous_question = next(
+                    (
+                        message["content"]
+                        for message in reversed(previous_messages)
+                        if message["role"] == "user"
+                    ),
+                    None
+                )
 
-                        english_question = translate_question_to_english(
-                            question
+                english_question = translate_question_to_english(question)
+
+                follow_up_markers = [
+                    "it", "that", "this", "they",
+                    "how long", "what next", "what happens",
+                    "and then", "how much", "why is that",
+                    "when will", "what should i do"
+                ]
+
+                is_follow_up = (
+                    previous_question is not None
+                    and len(question.split()) <= 8
+                    and any(
+                        marker in question.lower()
+                        for marker in follow_up_markers
+                    )
+                )
+
+                if is_follow_up:
+                    previous_assistant = next(
+                        (
+                            message
+                            for message in reversed(previous_messages)
+                            if message["role"] == "assistant"
+                            and message.get("metadata")
+                        ),
+                        None
+                    )
+
+                    previous_category = (
+                        previous_assistant["metadata"].get("category")
+                        if previous_assistant else None
+                    )
+
+                    if previous_category == "UPI":
+                        contextual_question = (
+                            "UPI payment failed, amount debited, "
+                            "refund status, and how to raise a UPI complaint"
                         )
+                    else:
+                        contextual_question = english_question
+                else:
+                    contextual_question = english_question
 
-                        result = ai_engine.get_response(english_question)
+                result = ai_engine.get_response(contextual_question)
+                save_ai_query(english_question, result)
+                answer = tr(result["answer"])
 
-                        answer = (
-                            result.get("answer", "I could not find an answer.")
-                            if isinstance(result, dict)
-                            else str(result)
-                        )
+                st.session_state.millie_messages.append({
+                    "role": "assistant",
+                    "content": answer,
+                    "metadata": {
+                        "category": result["category"],
+                        "confidence": result["confidence"]
+                    }
+                })
 
-                        localized_answer = tr(answer)
+            except Exception as error:
+                st.session_state.millie_messages.append({
+                    "role": "assistant",
+                    "content": tr(
+                        "Sorry, I could not process that question. Please try again."
+                    )
+                })
 
-                    st.divider()
-                    st.markdown("### 💬 Millie's Answer")
-                    st.success(localized_answer)
-
-                    st.markdown("### 🔊 Listen to Millie")
-
-                    try:
-                        with st.spinner("Millie is speaking..."):
-                            speech_audio = generate_speech(
-                                localized_answer,
-                                language=selected_language
-                            )
-
-                        if speech_audio:
-                            st.audio(
-                                speech_audio,
-                                format="audio/mpeg"
-                            )
-
-                    except Exception as speech_error:
-                        st.warning(
-                            f"Speech output unavailable: {speech_error}"
-                        )
-
-                except Exception as error:
-                    st.error(f"Millie encountered an error: {error}")
+            st.rerun()
 
 
 # =====================================================
@@ -902,3 +1451,4 @@ st.markdown(f"""
     {tr('Demo application · No real banking transactions are performed')}
 </div>
 """, unsafe_allow_html=True)
+
