@@ -1,194 +1,281 @@
 # SWYNEX – AI-Powered Banking FAQ Assistant
 
-## Project Overview
+**Internship Project | SWYNEX Technologies**
 
-SWYNEX is an AI-powered banking FAQ assistant designed to help users understand common banking queries through text and voice interactions.
+## 1. Project Overview
 
-The application uses an AI-based question-matching system to provide relevant answers, supports multilingual interactions, and includes additional banking assistance features.
+SWYNEX is an AI-powered banking assistance application developed using Python and Streamlit. It provides users with interactive banking information through text and voice conversations.
 
-**AI Assistant:** Millie
+The application features an intelligent assistant named **Millie**, designed to answer common banking questions, explain transaction statuses, analyse suspicious messages and provide multilingual assistance.
 
-## Live Application
+**Live Application:**
+https://swynex-banking-faq-assistant-97udc7wznksfgkzkwwyvzu.streamlit.app/
 
-[Open SWYNEX Banking FAQ Assistant](https://swynex-banking-faq-assistant-97udc7wznksfgkzkwwyvzu.streamlit.app/)
+**GitHub Repository:**
+https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant
 
-## GitHub Repository
+## 2. Problem Statement
 
-[View Source Code](https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant)
+Banking customers frequently face difficulties understanding banking services, transaction statuses, digital payment problems and suspicious financial messages.
 
-## Key Features
+Traditional FAQ systems may provide limited responses and often fail to understand variations in user questions.
 
-- **AI Banking FAQ:** Answers banking questions using semantic similarity and TF-IDF matching.
-- **Context-Aware Chat:** Understands follow-up questions.
-- **Voice Assistant:** Supports voice input and spoken responses.
-- **Multilingual Support:** Provides banking assistance in multiple languages.
-- **Scam & Fraud Shield:** Analyses suspicious messages and URLs using rule-based indicators.
-- **Explain My Transaction:** Explains transaction statuses and possible next steps.
-- **Smart FAQ Suggestions:** Suggests relevant banking questions.
-- **Feedback System:** Collects user feedback on AI responses.
-- **Activity & Analytics:** Tracks AI queries and feedback.
-- **User Authentication:** Provides login and registration functionality.
+SWYNEX addresses these challenges through an AI-powered assistant that provides accessible, interactive and context-aware banking information.
 
-## Technologies Used
+## 3. Project Objectives
 
-- Python
-- Streamlit
-- SQLite
-- Pandas
-- Scikit-learn
-- Sentence Transformers
-- Hugging Face Transformers
-- Whisper
-- Edge TTS
+- Develop an intelligent banking FAQ assistant.
+- Integrate machine learning and natural language processing techniques.
+- Support text and voice-based interactions.
+- Provide multilingual banking assistance.
+- Identify suspicious message patterns.
+- Explain common transaction statuses.
+- Evaluate AI response matching and failure handling.
+- Provide a simple and accessible user interface.
 
-## Project Structure
+## 4. Technologies Used
 
-```text
-SWYNEX-Banking-FAQ-Assistant/
-│
-├── app.py
-├── chatbot.py
-├── auth.py
-├── services/
-│   ├── ai_engine.py
-│   ├── fraud_shield.py
-│   ├── transaction_explainer.py
-│   └── ...
-│
-├── dataset/
-│   └── banking_faq.csv
-│
-├── assets/
-├── .streamlit/
-├── README.md
-└── requirements.txt
-```
+| Technology | Purpose |
+|---|---|
+| Python | Application development |
+| Streamlit | User interface |
+| SQLite | User data, feedback and query logging |
+| Pandas | Dataset processing and analytics |
+| Scikit-learn | TF-IDF vectorization and similarity matching |
+| Sentence Transformers | Semantic question matching |
+| Whisper | Speech recognition |
+| Edge TTS | Speech generation |
+| Hugging Face Transformers | AI model support and translation |
 
-## Installation and Execution
+## 5. System Methodology
 
-1. Clone the repository:
+### 5.1 AI Banking FAQ Engine
 
-   ```bash
-   git clone https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant.git
-   ```
+The application uses two question-matching techniques:
 
-2. Open the project folder:
+- **TF-IDF:** Converts questions into numerical representations and compares their similarity.
+- **Sentence Transformers:** Generates semantic embeddings to identify questions with similar meanings.
 
-   ```bash
-   cd SWYNEX-Banking-FAQ-Assistant
-   ```
+The system uses confidence thresholds and a fallback mechanism to avoid returning answers when a question is insufficiently relevant.
 
-3. Create and activate a virtual environment:
+### 5.2 Context-Aware Conversations
 
-   ```bash
-   python -m venv .venv
-   ```
+Millie uses conversation context to improve follow-up responses.
 
-   Windows:
+### 5.3 Voice Assistant
 
-   ```bash
-   .venv\Scripts\activate
-   ```
+- Whisper converts spoken questions into text.
+- The AI engine processes the recognized question.
+- Edge TTS generates spoken responses.
 
-4. Install dependencies:
+### 5.4 Multilingual Support
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+The application supports multiple languages through its translation service.
 
-5. Run the application:
+### 5.5 Scam & Fraud Shield
 
-   ```bash
-   streamlit run app.py
-   ```
+A rule-based system identifies suspicious message patterns and URL indicators. It provides risk warnings and safety recommendations.
 
-## Testing
+### 5.6 Explain My Transaction
 
-The application was tested locally and on Streamlit Cloud.
+Millie explains transaction statuses, possible reasons and recommended next steps using simulated transaction information.
 
-Testing covered:
-- Banking FAQ question matching.
-- Low-confidence and irrelevant question handling.
-- Context-aware follow-up questions.
-- Voice recognition and speech output.
-- Multilingual responses.
-- Scam message analysis.
-- Transaction explanation.
-- Feedback collection and query logging.
+### 5.7 AI Evaluation System
 
-## Important Note
+An automated evaluation engine tests Millie's responses against predefined test cases.
 
-SWYNEX is an educational banking assistant prototype. It uses simulated banking data and does not connect to real bank accounts or process real financial transactions.
+It measures category matching, test pass rate, failures and average confidence.
 
-Scam detection is based on heuristic indicators and should not be treated as a definitive fraud verdict.
+## 6. Application Demonstration
 
-## Future Enhancements
+The application includes the following modules:
 
-- OCR-based scam screenshot analysis.
-- Improved conversational language generation.
-- Expanded banking FAQ dataset.
-- Advanced fraud detection techniques.
+1. Dashboard
+2. Activity & Analytics
+3. Text Chat
+4. Voice Assistant
+5. Scam & Fraud Shield
+6. Explain My Transaction
+7. Language Settings
+8. AI Model Evaluation
 
-## Author
+### Example Inputs and Outputs
 
-Developed as an AI and Data Science project.
-## Application Screenshots
+**Example 1 – Banking FAQ**
 
-### Dashboard
-![Dashboard](screenshots/dashboard.png)
+Input: What is UPI?
 
-### Text Chat
-![Text Chat](screenshots/text-chat.png)
+Output: Millie identifies the banking question and provides a relevant FAQ response.
 
-### Voice Assistant
-![Voice Assistant](screenshots/voice-assistant.png)
+**Example 2 – Contextual Question**
 
-### Scam & Fraud Shield
-![Scam and Fraud Shield](screenshots/scam-fraud-shield.png)
+Input: My UPI payment failed but money was deducted.
 
-### Explain My Transaction
-![Explain My Transaction](screenshots/explain-transaction.png)
+Follow-up: What should I do next?
 
-### Activity & Analytics
-![Activity and Analytics](screenshots/activity-analytics.png)
+Output: Millie provides a contextual response based on the previous UPI question.
 
-### Language Settings
-![Language Settings](screenshots/language-settings.png)
-## Example Inputs and Outputs
+**Example 3 – Unrelated Question**
 
-### Example 1: Banking FAQ
-Input: UPI payment failed but money was deducted.
-
-Output:
-Category: UPI
-Relevant banking FAQ response returned.
-Similarity score: 0.902
-
-### Example 2: Context-Aware Conversation
-Input: What should I do next?
-
-Output:
-Millie provides a contextual follow-up response
-based on the previous UPI question.
-
-### Example 3: Irrelevant Question
 Input: How do I grow vegetables?
 
-Output:
-The system rejects the unrelated query and
-provides a safe fallback response.
+Output: The AI engine rejects the unrelated question and provides a safe fallback response.
 
-### Example 4: Scam Detection
-Input: A suspicious message requesting an OTP
-with urgent instructions and a suspicious URL.
+**Example 4 – Scam Detection**
 
-Output:
-Risk Level: High
-Heuristic Risk Score: 80/100
+Input: A suspicious message requesting an OTP with urgent instructions and a suspicious URL.
 
-### Example 5: Transaction Explanation
-Input: UPI Payment - Debit ₹450 - Successful.
+Output: The Scam & Fraud Shield identifies suspicious indicators and displays safety recommendations.
 
-Output:
-Millie explains the successful transaction
-and provides the relevant next steps.
+**Example 5 – Transaction Explanation**
+
+Input: UPI Payment – Debit ₹450 – Successful.
+
+Output: Millie explains the successful transaction and provides the appropriate next steps.
+
+### Application Screenshots
+
+#### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+#### Text Chat
+![Text Chat](screenshots/text-chat.png)
+
+#### Voice Assistant
+![Voice Assistant](screenshots/voice-assistant.png)
+
+#### Scam & Fraud Shield
+![Scam & Fraud Shield](screenshots/scam-fraud-shield.png)
+
+#### Explain My Transaction
+![Transaction Explanation](screenshots/explain-transaction.png)
+
+#### Activity & Analytics
+![Analytics](screenshots/activity-analytics.png)
+
+#### Language Settings
+![Language Settings](screenshots/language-settings.png)
+
+#### AI Model Evaluation
+
+![Evaluation Overview](screenshots/ai-model-evaluation-overview.png)
+
+![Detailed Evaluation Results](screenshots/ai-model-evaluation-results.png)
+
+![Failure Analysis](screenshots/ai-model-evaluation-failures.png)
+## 7. AI Evaluation and Testing
+
+The automated evaluation dataset contains 21 test cases.
+
+| Evaluation Metric | Recorded Result |
+|---|---:|
+| Total test cases | 21 |
+| Passed tests | 21 |
+| Failed tests | 0 |
+| Test pass rate | 100% |
+| Category accuracy | 100% |
+| Average similarity score | 0.756 |
+
+The dataset includes banking FAQ questions, an unrelated question, empty input and invalid model selection.
+
+These results represent one recorded evaluation run. Category accuracy measures category matching, not the factual correctness of every generated answer.
+
+## 8. Installation and Execution
+
+### Requirements
+
+- Python 3.10 or compatible version
+- Git
+- Internet connection for initial model downloads and online speech services
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Shwetha2597/SWYNEX-Banking-FAQ-Assistant.git
+```
+
+Navigate to the project:
+
+```bash
+cd SWYNEX-Banking-FAQ-Assistant
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the application:
+
+```bash
+streamlit run app.py
+```
+
+Run the automated evaluation separately:
+
+```bash
+python -m services.ai_evaluator
+```
+
+## 9. Project Limitations
+
+- The application is an educational banking assistant prototype.
+- It does not connect to real bank accounts or process financial transactions.
+- Banking information is limited to the available FAQ dataset.
+- Semantic similarity scores are not probabilities.
+- The scam detector uses heuristic rules and cannot definitively confirm fraud.
+- Speech recognition and translation quality may vary.
+- Model performance depends on the quality and coverage of the evaluation dataset.
+
+## 10. Responsible AI and Ethics Notes
+
+**Privacy and Data Protection**
+- Users must not enter real OTPs, PINs, passwords or CVVs.
+- The application uses simulated banking information.
+- User query and feedback information is stored in the local SQLite database.
+
+**AI Transparency**
+- AI similarity scores should not be treated as certainty.
+- Scam risk scores are heuristic indicators, not definitive fraud verdicts.
+- Users should verify important banking information through official bank channels.
+
+**Responsible Use**
+- Millie provides informational assistance rather than professional financial advice.
+- The application does not execute real financial transactions.
+- AI-generated responses may contain errors and should be independently verified when necessary.
+
+## 11. Future Enhancements
+
+- Improved conversational AI capabilities.
+- Expanded and more diverse banking FAQ datasets.
+- OCR-based scam screenshot analysis.
+- Advanced fraud detection techniques.
+- More comprehensive multilingual evaluation.
+- Improved automated response-quality assessment.
+
+## 12. Conclusion
+
+SWYNEX demonstrates how AI models and machine learning techniques can be integrated into an interactive banking assistance application.
+
+The project combines semantic question matching, voice interaction, multilingual support, transaction explanation, scam awareness and automated AI evaluation in one application.
+
+This internship project provided practical experience in Python development, AI model integration, application testing, error handling and deployment.
+
+---
+
+**Developed as part of the SWYNEX Technologies Internship.**
