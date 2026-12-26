@@ -154,3 +154,41 @@ Developed as an AI and Data Science project.
 
 ### Language Settings
 ![Language Settings](screenshots/language-settings.png)
+## Example Inputs and Outputs
+
+### Example 1: Banking FAQ
+Input: UPI payment failed but money was deducted.
+
+Output:
+Category: UPI
+Relevant banking FAQ response returned.
+Similarity score: 0.902
+
+### Example 2: Context-Aware Conversation
+Input: What should I do next?
+
+Output:
+Millie provides a contextual follow-up response
+based on the previous UPI question.
+
+### Example 3: Irrelevant Question
+Input: How do I grow vegetables?
+
+Output:
+The system rejects the unrelated query and
+provides a safe fallback response.
+
+### Example 4: Scam Detection
+Input: A suspicious message requesting an OTP
+with urgent instructions and a suspicious URL.
+
+Output:
+Risk Level: High
+Heuristic Risk Score: 80/100
+
+### Example 5: Transaction Explanation
+Input: UPI Payment - Debit ₹450 - Successful.
+
+Output:
+Millie explains the successful transaction
+and provides the relevant next steps.

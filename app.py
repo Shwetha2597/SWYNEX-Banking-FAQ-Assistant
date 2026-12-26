@@ -29,6 +29,7 @@ from services.translation_service import (
 )
 from services.voice_service import transcribe_audio
 from services.speech_service import generate_speech
+
 # =====================================================
 # PAGE CONFIGURATION
 # =====================================================
@@ -41,7 +42,6 @@ st.set_page_config(
 )
 
 DB_PATH = Path(getattr(auth, "DB_PATH", BASE_DIR / "swynex_users.db"))
-
 
 
 # =====================================================
@@ -65,6 +65,7 @@ def initialize_feedback():
 
 
 initialize_feedback()
+
 
 # =====================================================
 # AI QUERY ANALYTICS STORAGE
@@ -94,7 +95,6 @@ initialize_query_logs()
 def save_ai_query(question, result):
     user = st.session_state.get("current_user")
 
-    # current_user may be a dictionary or an ID
     if isinstance(user, dict):
         user_id = user.get("id")
     else:
@@ -140,13 +140,16 @@ def load_language(user_id):
             "SELECT preferred_language FROM user_preferences WHERE user_id = ?",
             (user_id,)
         ).fetchone()
+
     return row[0] if row and row[0] in LANGUAGES else "English"
 
 
 def save_language(user_id, language):
     if language not in LANGUAGES:
         return
+
     initialize_preferences()
+
     with sqlite3.connect(DB_PATH) as connection:
         connection.execute("""
             INSERT INTO user_preferences (user_id, preferred_language)
@@ -155,7 +158,6 @@ def save_language(user_id, language):
                 preferred_language = excluded.preferred_language
         """, (user_id, language))
         connection.commit()
-
 
 
 # =====================================================
@@ -243,53 +245,94 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1450px; }
 h1, h2, h3, p, label { color: #172554; }
 h1 { font-weight: 800; }
+
 div[data-testid="stMetric"] {
-    background: white; padding: 20px; border-radius: 16px;
-    border: 1px solid #E6ECF5; box-shadow: 0 5px 18px rgba(30,64,175,0.05);
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #E6ECF5;
+    box-shadow: 0 5px 18px rgba(30,64,175,0.05);
 }
+
 div[data-testid="stMetricLabel"] { color: #64748B !important; }
 div[data-testid="stMetricValue"] { color: #172554 !important; font-weight: 750; }
+
 .stButton > button {
     background: linear-gradient(100deg,#2563EB,#06B6D4);
-    color: white !important; border: none; border-radius: 10px;
-    font-weight: 600; min-height: 42px; transition: 0.2s ease;
+    color: white !important;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    min-height: 42px;
+    transition: 0.2s ease;
 }
+
 .stButton > button:hover {
     background: linear-gradient(100deg,#1D4ED8,#0891B2);
     transform: translateY(-2px);
 }
+
 .hero {
     background: linear-gradient(115deg,#142B65,#2563EB,#16B9D1);
-    padding: 35px 38px; border-radius: 22px; margin-bottom: 25px;
+    padding: 35px 38px;
+    border-radius: 22px;
+    margin-bottom: 25px;
 }
+
 .hero h1, .hero p { color: white !important; }
+
 .hero-tag {
-    display: inline-block; padding: 7px 13px;
-    background: rgba(255,255,255,0.16); border-radius: 20px;
-    font-size: 12px; color: white; margin-bottom: 12px;
+    display: inline-block;
+    padding: 7px 13px;
+    background: rgba(255,255,255,0.16);
+    border-radius: 20px;
+    font-size: 12px;
+    color: white;
+    margin-bottom: 12px;
 }
+
 .section-heading {
-    font-size: 21px; font-weight: 750; color: #172554;
-    margin-top: 20px; margin-bottom: 13px;
+    font-size: 21px;
+    font-weight: 750;
+    color: #172554;
+    margin-top: 20px;
+    margin-bottom: 13px;
 }
+
 .info-card {
-    background: white; border: 1px solid #E6ECF5;
-    border-radius: 16px; padding: 19px; min-height: 125px;
+    background: white;
+    border: 1px solid #E6ECF5;
+    border-radius: 16px;
+    padding: 19px;
+    min-height: 125px;
 }
+
 .assistant-banner {
     background: linear-gradient(110deg,#E9F2FF,#E9FCFA);
-    border: 1px solid #D7E8F7; border-radius: 20px;
-    padding: 25px; margin-top: 12px;
+    border: 1px solid #D7E8F7;
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 12px;
 }
+
 .assistant-banner h2 { color: #17336D; }
+
 .chat-header {
     background: linear-gradient(110deg,#142B65,#2563EB,#16B9D1);
-    padding: 22px; border-radius: 17px; margin-bottom: 20px;
+    padding: 22px;
+    border-radius: 17px;
+    margin-bottom: 20px;
 }
+
 .chat-header h2, .chat-header p { color: white !important; }
+
 .chat-info {
-    background: #EFF6FF; border: 1px solid #DBEAFE;
-    border-radius: 12px; padding: 12px; color: #1E40AF; font-size: 12px;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 12px;
+    padding: 12px;
+    color: #1E40AF;
+    font-size: 12px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -298,6 +341,7 @@ div[data-testid="stMetricValue"] { color: #172554 !important; font-weight: 750; 
 # =====================================================
 # SESSION STATE
 # =====================================================
+
 if "millie_messages" not in st.session_state:
     st.session_state.millie_messages = [
         {
@@ -308,6 +352,7 @@ if "millie_messages" not in st.session_state:
             )
         }
     ]
+
 
 defaults = {
     "logged_in": False,
@@ -328,10 +373,13 @@ def navigate_to(page_name):
 
 
 def change_language():
-    selected = st.session_state.get("global_language_picker", "English")
+    selected = st.session_state.get(
+        "global_language_picker", "English"
+    )
     st.session_state.preferred_language = selected
 
     user = st.session_state.get("current_user")
+
     if user:
         save_language(user["id"], selected)
 
@@ -357,75 +405,126 @@ if not st.session_state.logged_in:
     with center:
         st.markdown("## Welcome to SWYNEX")
         st.caption("Sign in or create your account to continue.")
-        login_tab, register_tab = st.tabs(["🔐 Login", "✨ Create Account"])
+
+        login_tab, register_tab = st.tabs([
+            "🔐 Login",
+            "✨ Create Account"
+        ])
 
         with login_tab:
             st.markdown("### Welcome back!")
+
             with st.form("login_form"):
-                identifier = st.text_input("Email Address or User ID",
-                                           placeholder="Enter your email or User ID")
-                password = st.text_input("Password", type="password",
-                                         placeholder="Enter your password")
-                login_button = st.form_submit_button("Sign In →", use_container_width=True)
+                identifier = st.text_input(
+                    "Email Address or User ID",
+                    placeholder="Enter your email or User ID"
+                )
+
+                password = st.text_input(
+                    "Password",
+                    type="password",
+                    placeholder="Enter your password"
+                )
+
+                login_button = st.form_submit_button(
+                    "Sign In →",
+                    use_container_width=True
+                )
 
                 if login_button:
                     user = auth.authenticate_user(identifier, password)
+
                     if user:
                         try:
                             banking_data = initialize_customer_banking(user)
+
                             st.session_state.logged_in = True
                             st.session_state.current_user = user
                             st.session_state.banking_data = banking_data
-                            st.session_state.preferred_language = load_language(user["id"])
-                            st.session_state.global_language_picker = st.session_state.preferred_language
+                            st.session_state.preferred_language = load_language(
+                                user["id"]
+                            )
+                            st.session_state.global_language_picker = (
+                                st.session_state.preferred_language
+                            )
                             st.session_state.page_navigation = "Dashboard"
+
                             st.session_state.millie_messages = [{
                                 "role": "assistant",
-                                "content": tr("Hello! I'm Millie, your SWYNEX banking assistant. How can I help you today?")
+                                "content": tr(
+                                    "Hello! I'm Millie, your SWYNEX banking assistant. How can I help you today?"
+                                )
                             }]
+
                             st.success("Login successful!")
                             st.rerun()
+
                         except Exception as error:
-                            st.error("Unable to initialize demo banking services.")
+                            st.error(
+                                "Unable to initialize demo banking services."
+                            )
                             st.exception(error)
+
                     else:
                         st.error("Invalid email/User ID or password.")
 
-            st.caption("Forgot password? Secure email recovery will be added in a later development stage.")
+            st.caption(
+                "Forgot password? Secure email recovery will be added in a later development stage."
+            )
 
         with register_tab:
             st.markdown("### Create your SWYNEX account")
+
             with st.form("register_form"):
                 full_name = st.text_input("Full Name")
                 email = st.text_input("Email Address")
                 phone = st.text_input("Phone Number")
                 user_id = st.text_input("Create User ID")
-                new_password = st.text_input("Create Password", type="password")
-                confirm_password = st.text_input("Confirm Password", type="password")
-                agree = st.checkbox("I agree to the SWYNEX demo application's terms.")
-                register_button = st.form_submit_button("Create Account →", use_container_width=True)
+
+                new_password = st.text_input(
+                    "Create Password",
+                    type="password"
+                )
+
+                confirm_password = st.text_input(
+                    "Confirm Password",
+                    type="password"
+                )
+
+                agree = st.checkbox(
+                    "I agree to the SWYNEX demo application's terms."
+                )
+
+                register_button = st.form_submit_button(
+                    "Create Account →",
+                    use_container_width=True
+                )
 
                 if register_button:
                     if new_password != confirm_password:
                         st.error("Passwords do not match.")
+
                     elif not agree:
                         st.error("Please accept the terms.")
+
                     else:
                         success, message = auth.register_user(
-                            full_name, email, phone, user_id, new_password
+                            full_name,
+                            email,
+                            phone,
+                            user_id,
+                            new_password
                         )
+
                         if success:
                             st.success(message)
-                            st.info("Please sign in using your new credentials.")
+                            st.info(
+                                "Please sign in using your new credentials."
+                            )
                         else:
                             st.error(message)
 
     st.stop()
-
-
-# =====================================================
-# SIDEBAR - GLOBAL LANGUAGE SELECTOR AND NAVIGATION
-# =====================================================
 
 
 # =====================================================
@@ -445,7 +544,9 @@ with st.sidebar:
     st.markdown(f"**{tr('APPLICATION LANGUAGE')}**")
 
     if "global_language_picker" not in st.session_state:
-        st.session_state.global_language_picker = st.session_state.preferred_language
+        st.session_state.global_language_picker = (
+            st.session_state.preferred_language
+        )
 
     st.selectbox(
         "Choose language",
@@ -456,17 +557,20 @@ with st.sidebar:
     )
 
     st.caption(tr("The selected language applies across the dashboard."))
+
     if st.session_state.get("translation_error"):
-       st.warning(
-        "Offline translation issue: "
-        + st.session_state.translation_error
-    )
+        st.warning(
+            "Offline translation issue: "
+            + st.session_state.translation_error
+        )
+
     st.divider()
     st.markdown(f"**{tr('MAIN MENU')}**")
 
     page_options = [
         "Dashboard",
         "Activity & Analytics",
+        "AI Model Evaluation",
         "Scam & Fraud Shield",
         "Explain My Transaction",
         "Text Chat",
@@ -485,13 +589,16 @@ with st.sidebar:
         label_visibility="collapsed"
     )
 
-
     st.divider()
     st.markdown(f"**{tr('BANKING SERVICES')}**")
 
     service_options = [
-        "Accounts & Loans", "Card Services", "Security Centre",
-        "Customer Support", "Support Tickets", "Chat History"
+        "Accounts & Loans",
+        "Card Services",
+        "Security Centre",
+        "Customer Support",
+        "Support Tickets",
+        "Chat History"
     ]
 
     service_labels = [tr(item) for item in service_options]
@@ -510,7 +617,10 @@ with st.sidebar:
     st.markdown(f"**{tr('ACCOUNT')}**")
     st.caption(f"👤 {st.session_state.current_user['full_name']}")
 
-    if st.button(f"🚪 {tr('Logout')}", use_container_width=True):
+    if st.button(
+        f"🚪 {tr('Logout')}",
+        use_container_width=True
+    ):
         st.session_state.logged_in = False
         st.session_state.current_user = None
         st.session_state.banking_data = None
@@ -532,16 +642,24 @@ with st.sidebar:
 # =====================================================
 
 col_title, col_search = st.columns([3, 1])
+
 with col_title:
     st.markdown(f"### SWYNEX | {tr(page)}")
+
 with col_search:
-    st.text_input(" ", placeholder=f"🔍 {tr('Search banking services...')}",
-                  label_visibility="collapsed")
+    st.text_input(
+        " ",
+        placeholder=f"🔍 {tr('Search banking services...')}",
+        label_visibility="collapsed"
+    )
+
+
 # =====================================================
 # DASHBOARD
 # =====================================================
 
 if page == "Dashboard":
+
     st.markdown(f"""
     <div class="hero">
         <div class="hero-tag">✦ {tr('YOUR SMART BANKING SPACE')}</div>
@@ -551,36 +669,58 @@ if page == "Dashboard":
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown(f'<div class="section-heading">{tr("Your Financial Overview")}</div>',
-                unsafe_allow_html=True)
-    st.caption(tr("Sample demonstration information — not real bank data."))
+    st.markdown(
+        f'<div class="section-heading">{tr("Your Financial Overview")}</div>',
+        unsafe_allow_html=True
+    )
+
+    st.caption(
+        tr("Sample demonstration information — not real bank data.")
+    )
 
     c1, c2, c3, c4 = st.columns(4)
+
     account_balance = st.session_state.banking_data["account"]["balance"]
-    c1.metric(tr("💳 Total Balance"), f"₹{account_balance:,.2f}", tr("Demo Account"))
+
+    c1.metric(
+        tr("💳 Total Balance"),
+        f"₹{account_balance:,.2f}",
+        tr("Demo Account")
+    )
     c2.metric(tr("📉 Monthly Spending"), "₹18,450", "-2.4%")
     c3.metric(tr("💰 Monthly Savings"), "₹12,500", "+8.1%")
     c4.metric(tr("📊 Transactions"), "32", "+4")
 
-    st.markdown(f'<div class="section-heading">{tr("Financial Analytics")}</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="section-heading">{tr("Financial Analytics")}</div>',
+        unsafe_allow_html=True
+    )
+
     left, right = st.columns([1.8, 1])
 
     with left:
         with st.container(border=True):
             st.markdown(f"#### {tr('Spending & Income Trends')}")
             st.caption(tr("Illustrative monthly financial activity"))
+
             chart_data = pd.DataFrame({
                 tr("Income"): [25000, 28000, 26000, 32000, 35000, 38000],
                 tr("Expenses"): [12000, 15000, 11000, 18000, 14000, 16000]
-            }, index=[tr(x) for x in ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]])
+            }, index=[
+                tr(x) for x in ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
+            ])
+
             st.line_chart(chart_data, height=280)
 
     with right:
         with st.container(border=True):
             st.markdown(f"#### {tr('Savings Goals')}")
-            st.markdown("<h2 style='color:#2563EB;font-size:30px;'>₹50,000</h2>",
-                        unsafe_allow_html=True)
+
+            st.markdown(
+                "<h2 style='color:#2563EB;font-size:30px;'>₹50,000</h2>",
+                unsafe_allow_html=True
+            )
+
             st.caption(tr("Target savings amount"))
             st.progress(0.65)
             st.markdown(f"**65% {tr('completed')}**")
@@ -588,15 +728,20 @@ if page == "Dashboard":
             st.markdown(f"#### {tr('Financial Health')}")
             st.success(tr("Your sample financial activity is on track."))
 
-    st.markdown(f'<div class="section-heading">{tr("Quick Banking Services")}</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="section-heading">{tr("Quick Banking Services")}</div>',
+        unsafe_allow_html=True
+    )
+
     quick_actions = [
         ("💳", "Card Services", "Manage card-related queries"),
         ("🔒", "Security Centre", "Banking safety information"),
         ("🏦", "Accounts & Loans", "Account and loan assistance"),
         ("🎫", "Customer Support", "Get help and support")
     ]
+
     columns = st.columns(4)
+
     for col, item in zip(columns, quick_actions):
         with col:
             st.markdown(f"""
@@ -607,22 +752,39 @@ if page == "Dashboard":
             </div>
             """, unsafe_allow_html=True)
 
-    st.markdown(f'<div class="section-heading">{tr("Recent Transactions")}</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="section-heading">{tr("Recent Transactions")}</div>',
+        unsafe_allow_html=True
+    )
+
     records = get_transactions(st.session_state.current_user["id"])
     rows = []
+
     for item in records[:5]:
         amount = float(item["amount"])
-        formatted = f"-₹{amount:,.2f}" if item["transaction_type"] == "Debit" else f"+₹{amount:,.2f}"
+
+        formatted = (
+            f"-₹{amount:,.2f}"
+            if item["transaction_type"] == "Debit"
+            else f"+₹{amount:,.2f}"
+        )
+
         rows.append({
-            tr("Date"): pd.to_datetime(item["transaction_date"]).strftime("%d %b %Y"),
+            tr("Date"): pd.to_datetime(
+                item["transaction_date"]
+            ).strftime("%d %b %Y"),
             tr("Description"): tr(item["description"]),
             tr("Type"): tr(item["transaction_type"]),
             tr("Amount"): formatted,
             tr("Status"): tr(item["status"])
         })
+
     if rows:
-        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        st.dataframe(
+            pd.DataFrame(rows),
+            width="stretch",
+            hide_index=True
+        )
     else:
         st.info(tr("No transactions available yet."))
 
@@ -633,6 +795,7 @@ if page == "Dashboard":
         <p style="color:#526783;">{tr('Your multilingual banking assistant is ready to help. Choose how you would like to communicate.')}</p>
     </div>
     """, unsafe_allow_html=True)
+
     # ==========================================
     # MILLIE - TEXT AND VOICE ASSISTANTS
     # ==========================================
@@ -642,7 +805,6 @@ if page == "Dashboard":
     m1, m2 = st.columns(2, gap="large")
 
     with m1:
-
         st.markdown(f"### 💬 {tr('Text Chat')}")
 
         if avatar_path.exists():
@@ -660,8 +822,8 @@ if page == "Dashboard":
             key="dashboard_text_chat"
         )
 
-        with m2:
-            st.markdown(f"### 🎙️ {tr('Voice Assistant')}")
+    with m2:
+        st.markdown(f"### 🎙️ {tr('Voice Assistant')}")
 
         if avatar_path.exists():
             st.image(str(avatar_path), width=110)
@@ -679,12 +841,12 @@ if page == "Dashboard":
         )
 
 
-
 # =====================================================
 # AI ANALYTICS
 # =====================================================
 
 elif page == "Activity & Analytics":
+
     st.title("📊 AI Activity & Analytics")
     st.caption("Monitor Millie's response quality and customer queries.")
 
@@ -697,7 +859,7 @@ elif page == "Activity & Analytics":
             """,
             connection
         )
-    
+
     with sqlite3.connect(DB_PATH) as connection:
         query_df = pd.read_sql_query(
             """
@@ -710,9 +872,11 @@ elif page == "Activity & Analytics":
         )
 
     total_queries = len(query_df)
+
     successful_queries = (
         int(query_df["success"].sum()) if total_queries else 0
     )
+
     unanswered_queries = total_queries - successful_queries
 
     success_rate = (
@@ -754,12 +918,13 @@ elif page == "Activity & Analytics":
     else:
         st.info("No customer queries have been recorded yet.")
 
-
     total_feedback = len(feedback_df)
+
     helpful_count = (
         (feedback_df["rating"] == "Helpful").sum()
         if total_feedback else 0
     )
+
     not_helpful_count = (
         (feedback_df["rating"] == "Not Helpful").sum()
         if total_feedback else 0
@@ -772,7 +937,6 @@ elif page == "Activity & Analytics":
     col3.metric("👎 Not Helpful", int(not_helpful_count))
 
     st.divider()
-
     st.subheader("Feedback Overview")
 
     if total_feedback > 0:
@@ -799,7 +963,6 @@ elif page == "Activity & Analytics":
         st.info("No feedback has been recorded yet.")
 
     st.divider()
-
     st.subheader("Frequently Asked Questions")
 
     if ai_engine is not None:
@@ -815,6 +978,7 @@ elif page == "Activity & Analytics":
         )
 
         st.bar_chart(faq_counts)
+
 
 # =====================================================
 # MILLIE SCAM & FRAUD SHIELD
@@ -854,17 +1018,13 @@ elif page == "Scam & Fraud Shield":
     if analyze_button:
 
         if not suspicious_message.strip():
-
             st.warning("Please paste a message before analyzing.")
 
         else:
-
             with st.spinner("Millie is checking the message..."):
-
                 result = analyze_scam_message(suspicious_message)
 
             st.divider()
-
             st.markdown("### 📊 Analysis Results")
 
             col1, col2 = st.columns(2)
@@ -896,7 +1056,6 @@ elif page == "Scam & Fraud Shield":
                 st.write("•", indicator)
 
             if result["urls"]:
-
                 st.markdown("### 🔗 Links Found")
 
                 for url in result["urls"]:
@@ -915,10 +1074,10 @@ elif page == "Scam & Fraud Shield":
                 "or fraudulent."
             )
 
-# =====================================================
-# MILLIE TEXT CHAT
-# =====================================================
 
+# =====================================================
+# EXPLAIN MY TRANSACTION
+# =====================================================
 
 elif page == "Explain My Transaction":
 
@@ -986,15 +1145,22 @@ elif page == "Explain My Transaction":
                 st.caption(explanation["disclaimer"])
 
 
+# =====================================================
+# MILLIE TEXT CHAT
+# =====================================================
+
 elif page == "Text Chat":
+
     st.title(f"💬 {tr('Chat with Millie')}")
     st.caption(tr("SWYNEX Intelligent Banking FAQ Assistant"))
+
     st.markdown(f"""
     <div class="chat-header">
         <h2>✦ Millie</h2>
         <p>{tr('Your intelligent banking assistance companion')}</p>
     </div>
     """, unsafe_allow_html=True)
+
     st.markdown(f"""
     <div class="chat-info">
         🔒 {tr('Never enter your real OTP, PIN, password, CVV or confidential banking details.')}
@@ -1004,8 +1170,9 @@ elif page == "Text Chat":
     if ai_engine_error:
         st.error(tr("The AI engine could not be loaded."))
         st.code(ai_engine_error)
+
     else:
-       
+
         # Smart FAQ Suggestions
         previous_assistant = next(
             (
@@ -1052,13 +1219,14 @@ elif page == "Text Chat":
                 )
 
         st.divider()
-       
+
         for index, message in enumerate(st.session_state.millie_messages):
             with st.chat_message(message["role"]):
                 st.markdown(message["content"])
 
                 if message.get("metadata"):
                     metadata = message["metadata"]
+
                     st.caption(
                         f"{tr('Category')}: {tr(metadata['category'])} | "
                         f"{tr('Similarity score')}: {metadata['confidence']:.3f}"
@@ -1090,6 +1258,7 @@ elif page == "Text Chat":
                                         message["content"],
                                         "Helpful"
                                     ))
+
                                 st.toast("Thank you for your feedback!")
 
                         with col2:
@@ -1108,14 +1277,17 @@ elif page == "Text Chat":
                                         message["content"],
                                         "Not Helpful"
                                     ))
+
                                 st.toast("Feedback recorded. Thank you!")
 
-
         pending = st.session_state.pop("pending_question", None)
-        typed_question = st.chat_input(tr("Ask Millie a banking question..."))
+
+        typed_question = st.chat_input(
+            tr("Ask Millie a banking question...")
+        )
+
         question = pending or typed_question
 
-        
         if question:
             st.session_state.millie_messages.append({
                 "role": "user",
@@ -1171,6 +1343,7 @@ elif page == "Text Chat":
                 save_ai_query(english_question, result)
 
                 st.write("DEBUG: AI query saved successfully")
+
                 if st.session_state.get("preferred_language") == "Tamil":
                     answer = translate_text(
                         "Rewrite this banking answer in natural, everyday spoken Tamil. "
@@ -1191,6 +1364,7 @@ elif page == "Text Chat":
                         "confidence": result["confidence"]
                     }
                 })
+
             except Exception as error:
                 st.session_state.millie_messages.append({
                     "role": "assistant",
@@ -1200,14 +1374,6 @@ elif page == "Text Chat":
                 })
 
             st.rerun()
-
-
-
-
-
-
-
-
 
 
 # =====================================================
@@ -1262,7 +1428,6 @@ elif page == "Voice Assistant":
                         f"Confidence: {metadata['confidence']:.3f}"
                     )
 
-                # Play Millie's generated voice
                 if message.get("audio"):
                     st.audio(
                         message["audio"],
@@ -1338,7 +1503,6 @@ elif page == "Voice Assistant":
                     )
 
             except Exception as error:
-
                 st.error(
                     f"Voice recognition error: {error}"
                 )
@@ -1351,7 +1515,6 @@ elif page == "Voice Assistant":
         # =============================================
 
         elif text_clicked:
-
             question = typed_question.strip()
 
         # =============================================
@@ -1366,7 +1529,6 @@ elif page == "Voice Assistant":
             })
 
             try:
-
                 with st.spinner("Millie is preparing your answer..."):
 
                     previous_messages = (
@@ -1424,12 +1586,10 @@ elif page == "Voice Assistant":
                         )
 
                         if previous_category == "UPI":
-
                             contextual_question = (
                                 "UPI payment failed, amount debited, "
                                 "refund status, and how to raise a UPI complaint"
                             )
-
                         else:
                             contextual_question = english_question
 
@@ -1458,7 +1618,6 @@ elif page == "Voice Assistant":
                     audio_bytes = None
 
                     try:
-
                         with st.spinner("Millie is preparing her voice..."):
 
                             audio_bytes = generate_speech(
@@ -1467,7 +1626,6 @@ elif page == "Voice Assistant":
                             )
 
                     except Exception as speech_error:
-
                         st.warning(
                             f"Voice generation unavailable: {speech_error}"
                         )
@@ -1496,7 +1654,6 @@ elif page == "Voice Assistant":
                     })
 
             except Exception as error:
-
                 st.error(
                     f"Millie answer generation error: {error}"
                 )
@@ -1512,8 +1669,177 @@ elif page == "Voice Assistant":
                     )
                 })
 
-            # Rerun only AFTER answer generation
             st.rerun()
+
+
+# =====================================================
+# AI MODEL EVALUATION - INTERNSHIP TASK 3
+# =====================================================
+
+elif page == "AI Model Evaluation":
+
+    st.title("🧠 Millie AI Model Evaluation")
+
+    st.caption(
+        "Run a repeatable evaluation of Millie's banking FAQ engine, "
+        "including expected failures and input validation cases."
+    )
+
+    st.info(
+        "The evaluator uses the existing cached AI engine and the "
+        "test cases in dataset/ai_evaluation_cases.csv."
+    )
+
+    if ai_engine is None:
+        st.error("The AI engine is unavailable, so evaluation cannot run.")
+
+        if ai_engine_error:
+            st.code(ai_engine_error)
+
+    else:
+        from services.ai_evaluator import run_evaluation
+
+        if st.button(
+            "▶ Run AI Evaluation",
+            type="primary",
+            use_container_width=True,
+            key="run_ai_evaluation"
+        ):
+            try:
+                with st.spinner(
+                    "Running Millie's evaluation test cases..."
+                ):
+                    evaluation_results, evaluation_summary = run_evaluation(
+                        engine=ai_engine
+                    )
+
+                st.session_state["ai_eval_results"] = evaluation_results
+                st.session_state["ai_eval_summary"] = evaluation_summary
+
+                st.success("AI evaluation completed.")
+
+            except Exception as error:
+                st.error(
+                    f"Evaluation could not be completed: {error}"
+                )
+                st.exception(error)
+
+        saved_summary = st.session_state.get("ai_eval_summary")
+        saved_results = st.session_state.get("ai_eval_results")
+
+        if saved_summary is None or saved_results is None:
+            st.info(
+                "Select **Run AI Evaluation** to generate the latest results."
+            )
+
+        else:
+            st.divider()
+            st.subheader("Evaluation Overview")
+
+            metric_1, metric_2, metric_3, metric_4 = st.columns(4)
+
+            metric_1.metric(
+                "Total Test Cases",
+                saved_summary["total_tests"]
+            )
+
+            metric_2.metric(
+                "Passed",
+                saved_summary["passed"]
+            )
+
+            metric_3.metric(
+                "Failed",
+                saved_summary["failed"]
+            )
+
+            metric_4.metric(
+                "Pass Rate",
+                f'{saved_summary["pass_rate"]:.2f}%'
+            )
+
+            st.subheader("Model Performance")
+
+            performance_1, performance_2 = st.columns(2)
+
+            performance_1.metric(
+                "Category Accuracy",
+                f'{saved_summary["category_accuracy"]:.2f}%'
+            )
+
+            performance_2.metric(
+                "Average Similarity Score",
+                f'{saved_summary["average_confidence"]:.3f}'
+            )
+
+            st.progress(
+                max(
+                    0.0,
+                    min(1.0, saved_summary["pass_rate"] / 100.0)
+                )
+            )
+
+            st.divider()
+            st.subheader("Detailed Evaluation Results")
+
+            display_columns = [
+                "case_id",
+                "question",
+                "test_type",
+                "expected_category",
+                "actual_category",
+                "confidence",
+                "model_used",
+                "passed"
+            ]
+
+            st.dataframe(
+                saved_results[display_columns],
+                use_container_width=True,
+                hide_index=True
+            )
+
+            failed_results = saved_results[
+                ~saved_results["passed"]
+            ]
+
+            st.subheader("Failure Analysis")
+
+            if failed_results.empty:
+                st.success(
+                    "No failed cases were recorded in this evaluation run."
+                )
+
+            else:
+                st.warning(
+                    f"{len(failed_results)} test case(s) failed."
+                )
+
+                st.dataframe(
+                    failed_results,
+                    use_container_width=True,
+                    hide_index=True
+                )
+
+            csv_data = saved_results.to_csv(
+                index=False
+            ).encode("utf-8")
+
+            st.download_button(
+                "⬇ Download Evaluation Results (CSV)",
+                data=csv_data,
+                file_name="ai_evaluation_results.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+
+            st.caption(
+                "Category accuracy measures category-label matching for the "
+                "banking FAQ cases. Pass rate also includes the expected "
+                "handling of empty, unrelated and invalid-model inputs. "
+                "Similarity scores are not probabilities and do not establish "
+                "the factual correctness of every generated answer."
+            )
 
 
 # =====================================================
@@ -1521,17 +1847,22 @@ elif page == "Voice Assistant":
 # =====================================================
 
 elif page == "Language Settings":
+
     st.title(f"🌍 {tr('Language Settings')}")
+
     st.write(
         tr("Choose the language you prefer when using the entire SWYNEX application.")
     )
+
     st.info(
         tr("Use the language selector in the sidebar. Your choice is saved to your account and applies across all pages.")
     )
+
     st.markdown(
         f"**{tr('Current application language')}: "
         f"{tr(st.session_state.preferred_language)}**"
     )
+
     st.caption(
         tr("Your language preference applies across the application.")
     )
@@ -1542,28 +1873,55 @@ elif page == "Language Settings":
 # =====================================================
 
 if service is not None:
+
     st.divider()
     st.title(tr(service))
 
     if service == "Accounts & Loans":
         st.write(tr("Explore account and loan assistance."))
+
         account = st.session_state.banking_data.get("account", {})
-        st.metric(tr("Demo account balance"), f"₹{account.get('balance', 0):,.2f}")
-        st.info(tr("Ask Millie about your demo account and loan information."))
+
+        st.metric(
+            tr("Demo account balance"),
+            f"₹{account.get('balance', 0):,.2f}"
+        )
+
+        st.info(
+            tr("Ask Millie about your demo account and loan information.")
+        )
+
     elif service == "Card Services":
         st.write(tr("Get help with debit and credit cards."))
-        st.info(tr("Ask Millie about lost cards, blocked cards and card FAQs."))
+        st.info(
+            tr("Ask Millie about lost cards, blocked cards and card FAQs.")
+        )
+
     elif service == "Security Centre":
-        st.warning(tr("Never share your PIN, OTP, CVV or banking password."))
-        st.write(tr("Security awareness and safe banking information."))
+        st.warning(
+            tr("Never share your PIN, OTP, CVV or banking password.")
+        )
+        st.write(
+            tr("Security awareness and safe banking information.")
+        )
+
     elif service == "Customer Support":
-        st.write(tr("Welcome to the SWYNEX customer support centre."))
-        st.info(tr("Self-service assistance and help resources."))
+        st.write(
+            tr("Welcome to the SWYNEX customer support centre.")
+        )
+        st.info(
+            tr("Self-service assistance and help resources.")
+        )
+
     elif service == "Support Tickets":
         st.write(tr("Your support ticket centre."))
-        st.info(tr("Ticket creation and tracking will be implemented later."))
+        st.info(
+            tr("Ticket creation and tracking will be implemented later.")
+        )
+
     elif service == "Chat History":
         st.write(tr("Your current conversation with Millie."))
+
         for message in st.session_state.millie_messages:
             with st.chat_message(message["role"]):
                 st.write(message["content"])
@@ -1574,6 +1932,7 @@ if service is not None:
 # =====================================================
 
 st.divider()
+
 st.markdown(f"""
 <div style="text-align:center;padding:10px;color:#8190A8;font-size:12px;">
     <b>SWYNEX</b> · {tr('Powered by intelligent banking assistance')}
@@ -1581,4 +1940,3 @@ st.markdown(f"""
     {tr('Demo application · No real banking transactions are performed')}
 </div>
 """, unsafe_allow_html=True)
-

@@ -1,0 +1,22 @@
+case_id,question,expected_category,expected_success,test_type,model
+BANK-01,How can I open a bank account?,Accounts,True,banking_faq,auto
+BANK-02,What documents are required to open an account?,Accounts,True,banking_faq,auto
+BANK-03,What is a personal loan?,Loans,True,banking_faq,auto
+BANK-04,What is a home loan?,Loans,True,banking_faq,auto
+BANK-05,How can I block my debit card?,Cards,True,banking_faq,auto
+BANK-06,What is a credit card?,Cards,True,banking_faq,auto
+BANK-07,What is UPI?,UPI,True,banking_faq,auto
+BANK-08,My UPI payment failed but money was deducted,UPI,True,banking_faq,auto
+BANK-09,What is internet banking?,Digital_Banking,True,banking_faq,auto
+BANK-10,What is mobile banking?,Digital_Banking,True,banking_faq,auto
+BANK-11,How can I download my bank statement?,Transactions,True,banking_faq,auto
+BANK-12,What is NEFT?,Transactions,True,banking_faq,auto
+BANK-13,I noticed a transaction I did not make,Fraud,True,banking_faq,auto
+BANK-14,Someone sent me a banking link asking for my details,Fraud,True,banking_faq,auto
+BANK-15,Should I share my OTP with bank employees?,Security,True,banking_faq,auto
+BANK-16,How can I check my banking complaint status?,Complaints,True,banking_faq,auto
+BANK-17,How can I raise a complaint with my bank?,Complaints,True,banking_faq,auto
+BANK-18,How can I keep my bank account safe?,Security,True,banking_faq,auto
+FAIL-01,How do I grow vegetables?,,False,out_of_domain,auto
+FAIL-02,,,False,empty_input,auto
+FAIL-03,What is UPI?,,False,invalid_model,invalid
